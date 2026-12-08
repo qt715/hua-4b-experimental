@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Hua-4B-Experimental: Looped Hybrid Qwen3.5-4B with QSA Sparse Attention, CKA-QAD W4A16, and Native Rust+CUDA Inference"
+message: "If you use this software or model weights, please cite it using the metadata below."
+type: software
+authors:
+  - alias: "sxlvia (qt715)"
+repository-code: "https://github.com/qt715/hua-4b-experimental"
+url: "https://huggingface.co/sxlvia/Hua-4B-Experimental"
+license: Apache-2.0
+date-released: "2026-12-08"
+keywords:
+  - looped-transformer
+  - gated-deltanet
+  - qsa-sparse-attention
+  - w4a16-qad
+  - turboquant
+  - kvarn
+  - warpd
