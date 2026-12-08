@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+warp_engine/build/
+*.so
+*.o
+bundle/
+bundles/
+runs/
+data/
+checkpoints/
+adapters/
+.pytest_cache/

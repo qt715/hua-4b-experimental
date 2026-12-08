@@ -1,0 +1,47 @@
+#pragma once
+#include <cuda_runtime.h>
+#include <cstdint>
+
+extern "C" {
+
+void launch_rmsnorm_zero(const void* x, const float* w, void* out, int M, int D, float eps, cudaStream_t stream);
+void launch_rmsnorm_std(const void* x, const float* w, void* out, int M, int D, float eps, cudaStream_t stream);
+void launch_add_rmsnorm_zero(const void* x, void* res, const float* w, void* out_norm, int M, int D, float eps, cudaStream_t stream);
+void launch_swiglu(const void* gate_up, void* out, int M, int I, cudaStream_t stream);
+void launch_causal_conv1d_silu_step(const void* in_all, int in_stride, void* conv_state, const void* conv_w, void* qkv_out, int L, int C, int update_state, cudaStream_t stream);
+void launch_causal_conv1d_commit(const void* saved_in, void* conv_state, const int* n_acc_ptr, int C, cudaStream_t stream);
+void launch_deltanet_recurrent_step(const void* qkv_silu, const void* in_all, int in_stride, const float* beta_bias, const float* A_log, const float* dt_bias, float* state, void* core_out, int L, int write_state, cudaStream_t stream);
+void launch_deltanet_recurrent_step_bf16(const void* qkv_silu, const void* in_all, int in_stride, const float* beta_bias, const float* A_log, const float* dt_bias, void* state, void* core_out, int L, int write_state, cudaStream_t stream);
+void launch_deltanet_commit_step(const void* qkv_silu, const void* in_all, int in_stride, const float* beta_bias, const float* A_log, const float* dt_bias, float* state, const int* n_acc_ptr, cudaStream_t stream);
+void launch_rmsnorm_gated(const void* core_out, const void* in_all, int in_stride, const float* norm_w, void* out, int L, float eps, cudaStream_t stream);
+void launch_qkv_rope_kvwrite_bf16(const void* qkv, const float* q_norm_w, const float* k_norm_w, const float* inv_freq, const int* pos_ptr, void* q_out, void* gate_out, void* k_cache, void* v_cache, void* melt_k, void* melt_v, float melt_g, int L, int write_kv, float eps, cudaStream_t stream);
+void launch_qkv_rope_kvwrite_q8(const void* qkv, const float* q_norm_w, const float* k_norm_w, const float* inv_freq, const int* pos_ptr, void* q_out, void* gate_out, int8_t* k_cache_q8, float* k_scale, int8_t* v_cache_q8, float* v_scale, void* melt_k, void* melt_v, float melt_g, int L, int write_kv, float eps, cudaStream_t stream);
+void launch_qkv_rope_kvwrite_q4(const void* qkv, const float* q_norm_w, const float* k_norm_w, const float* inv_freq, const float* signs, const int* pos_ptr, void* q_out, void* gate_out, uint8_t* k_cache_q4, float* k_scale, uint8_t* v_cache_q4, float* v_scale, void* melt_k, void* melt_v, float melt_g, int L, int write_kv, float eps, cudaStream_t stream);
+void launch_flash_decode_bf16(const void* q, const void* k_cache, const void* v_cache, const void* melt_k, const void* melt_v, const void* gate, const int* pos_ptr, float* partial_o, float* partial_m, float* partial_l, void* out, int L, int num_splits, int use_melt, cudaStream_t stream);
+void launch_flash_decode_q8(const void* q, const int8_t* k_cache_q8, const float* k_scale, const int8_t* v_cache_q8, const float* v_scale, const void* melt_k, const void* melt_v, const void* gate, const int* pos_ptr, float* partial_o, float* partial_m, float* partial_l, void* out, int L, int num_splits, int use_melt, cudaStream_t stream);
+void launch_flash_decode_q4(const void* q, const uint8_t* k_cache_q4, const float* k_scale, const uint8_t* v_cache_q4, const float* v_scale, const void* melt_k, const void* melt_v, const void* gate, const float* signs, const int* pos_ptr, float* partial_o, float* partial_m, float* partial_l, void* out, int L, int num_splits, int use_melt, cudaStream_t stream);
+void launch_fp8_gemv(const void* x, const uint8_t* w_fp8, const float* scale, void* out, int M, int N, int K, cudaStream_t stream);
+void launch_w4a16_gemv(const void* x, const uint8_t* w_packed, const void* scales, void* out, int M, int N, int K, cudaStream_t stream);
+void launch_commit_deltanet_batched(const void* saved_pre_conv, void* conv_states, const void* saved_qkv_silu, const void* saved_ab, const float* all_beta_bias, const float* all_A_log, const float* all_dt_bias, float* dn_states, const int* active_slots, const int* n_acc_ptr, int n_active, int K_max, cudaStream_t stream);
+void launch_overrefusal_project(void* h, const float* u, float strength, int M, int D, cudaStream_t stream);
+void launch_gpu_greedy_verify(const int64_t* draft_ids, const int64_t* target_pred_ids, int* n_acc_out, int64_t* out_tokens, int* pos_ptr, int K, cudaStream_t stream);
+void launch_quant_fp8_rowwise(const void* x, uint8_t* out_fp8, float* scale_out, int M, int K, cudaStream_t stream);
+void launch_scale_2d_bf16(const void* src, const float* row_scale, const float* col_scale, void* dst, int M, int N, cudaStream_t stream);
+void launch_w4a16_dequant_bf16(const uint8_t* w_packed, const void* scales, void* out_bf16, int N, int K, cudaStream_t stream);
+void launch_lora_fa_add_m1(const void* x, const void* lora_a, const void* lora_b, void* res, float scale, int K, int N, int R, cudaStream_t stream);
+void launch_w4a16_mlp_megakernel_m1(const void* attn_out, void* cur_h, const float* post_norm_w, const uint8_t* w_gate_up, const void* s_gate_up, const uint8_t* w_down, const void* s_down, void* norm_buf, void* swiglu_buf, int* bar, int D, int I, float eps, cudaStream_t stream);
+void launch_w4a16_mlp_fused_m1(const void* attn_out, void* cur_h, const float* post_norm_w, const uint8_t* w_gate_up, const void* s_gate_up, const uint8_t* w_down, const void* s_down, void* norm_buf, void* swiglu_buf, int D, int I, float eps, cudaStream_t stream);
+void launch_w3a16_gemv_m1(const void* x, const uint32_t* w_packed, const void* scales, const void* col_scale, void* out, int N, int K, cudaStream_t stream);
+void launch_w3a16_dequant_bf16(const uint32_t* w_packed, const void* scales, const void* col_scale, void* out_bf16, int N, int K, cudaStream_t stream);
+void launch_w3a16_mlp_fused_m1(const void* attn_out, void* cur_h, const float* post_norm_w, const uint32_t* w_gate_up, const void* s_gate_up, const void* cs_gate_up, const uint32_t* w_down, const void* s_down, const void* cs_down, void* norm_buf, void* swiglu_buf, int D, int I, float eps, cudaStream_t stream);
+void launch_causal_conv1d_silu_batch(const void* in_all, int in_stride, void* conv_pool, const int* slot_ids, int num_dn_slots, int dn_slot_idx, const void* conv_w, void* qkv_out, int B, int C, int update_state, cudaStream_t stream);
+void launch_deltanet_recurrent_batch(const void* qkv_silu, const void* in_all, int in_stride, const float* beta_bias, const float* A_log, const float* dt_bias, float* dn_pool, const int* slot_ids, int num_dn_slots, int dn_slot_idx, void* core_out, int B, int write_state, cudaStream_t stream);
+void launch_deltanet_recurrent_batch_bf16(const void* qkv_silu, const void* in_all, int in_stride, const float* beta_bias, const float* A_log, const float* dt_bias, void* dn_pool, const int* slot_ids, int num_dn_slots, int dn_slot_idx, void* core_out, int B, int write_state, cudaStream_t stream);
+void launch_qkv_rope_kvwrite_paged_q4(const void* qkv, const float* q_norm_w, const float* k_norm_w, const float* inv_freq, const float* signs, const int* pos_arr, const int* slot_ids, const int* block_tables, int max_blocks, int f_slot, void* q_out, void* gate_out, uint8_t* k_pool_q4, float* k_scale_pool, uint8_t* v_pool_q4, float* v_scale_pool, void* melt_k, void* melt_v, float melt_g, int L, int write_kv, int is_seq_prefill, float eps, cudaStream_t stream);
+void launch_flash_decode_paged_q4(const void* q, const uint8_t* k_pool_q4, const float* k_scale_pool, const uint8_t* v_pool_q4, const float* v_scale_pool, const void* melt_k, const void* melt_v, const void* gate, const float* signs, const int* pos_arr, const int* slot_ids, const int* block_tables, int max_blocks, int f_slot, float* partial_o, float* partial_m, float* partial_l, void* out, int B, int num_splits, int use_melt, cudaStream_t stream);
+void launch_dequant_paged_q4_prefix(const uint8_t* k_pool_q4, const float* k_scale_pool, const uint8_t* v_pool_q4, const float* v_scale_pool, const int* block_tables, int seq, int max_blocks, int f_slot, void* k_out, void* v_out, int L, cudaStream_t stream);
+void launch_qsa_prep_and_kvwrite_paged_q8(const void* q_idx_raw, const void* k_idx_raw, const void* hw_raw, const float* hw_bias, const void* q_norm_w, const void* k_norm_w, const float* q_pool, const float* inv_freq, const int* pos_arr, const int* slot_ids, const int* block_tables, int max_blocks, int f_slot, void* q_idx_out, float* hw_out, void* k_idx_cur, int8_t* k_idx_pool, float* k_idx_scale_pool, int B, int write_kv, float eps, cudaStream_t stream);
+void launch_qsa_indexer_score_paged_q8(const void* q_idx, const float* hw, const int8_t* k_idx_pool, const float* k_idx_scale_pool, const int* pos_arr, const int* slot_ids, const int* block_tables, int max_blocks, int f_slot, float* scores_out, int B, int cap_mblocks, int sink_mblocks, int local_mblocks, cudaStream_t stream);
+void launch_flash_decode_paged_q4_sparse(const void* q, const uint8_t* k_pool_q4, const float* k_scale_pool, const uint8_t* v_pool_q4, const float* v_scale_pool, const void* melt_k, const void* melt_v, const void* gate, const float* signs, const int* pos_arr, const int* slot_ids, const int* block_tables, int max_blocks, int f_slot, const int* sel_mblocks, int K_sel, float* partial_o, float* partial_m, float* partial_l, void* out, int B, int num_splits, int use_melt, cudaStream_t stream);
+
+}  // extern "C"

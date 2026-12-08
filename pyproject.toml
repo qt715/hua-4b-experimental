@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfm3-loop"
+version = "0.1.0"
+description = "Self-improving Looped + CRAM + Energy-Based Qwen3-VL-4B-Instruct agent with dual weight/harness adaptation and Weight-Space Programming"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.57.0",
+    "peft>=0.14.0",
+    "accelerate>=1.0.0",
+    "safetensors>=0.4.5",
+    "pillow>=10.0.0",
+    "qwen-vl-utils>=0.0.10",
+    "numpy>=1.26.0",
+    "pydantic>=2.7.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "httpx>=0.27.0"]
+
+[tool.setuptools.packages.find]
+include = ["lfm3_loop*"]
+
